@@ -51,7 +51,16 @@ def main():
                     gone.add(day)
                 print(f"{day}: not in the archive", flush=True)
             else:
-                sys.exit(f"{day}: HTTP {e.code}, stopping so as not to overload TCGCSV")
+                print(f"{day}: HTTP {e.code}, server={e.headers.get('server')}, says: {e.read(600).decode(errors='replace')}")
+                if day == todo[0]:
+                    # One request for the archive their FAQ gives as its example:
+                    # tells a single missing day from archives being closed to us.
+                    time.sleep(2)
+                    try:
+                        print("Example archive opens, bytes:", len(fetch(f"/archive/tcgplayer/prices-{ARCHIVE_START}.ppmd.7z", tries=1)))
+                    except urllib.error.HTTPError as x:
+                        print(f"Example archive: HTTP {x.code}")
+                sys.exit("Stopping so as not to overload TCGCSV")
         except Exception as e:
             fails += 1
             print(f"{day}: {e}", flush=True)
