@@ -79,7 +79,7 @@ footer{color:var(--dim);font-size:14px;padding-block:24px 40px}footer a{color:va
 <p class="note" id="note"></p>
 <div id="list"></div>
 </main>
-<footer class="w">market הוא המחיר לפי מכירות שבוצעו, mid הוא אמצע המחירים שמוכרים מבקשים. מחירי ארה"ב בדולרים, לא כולל משלוח ומסים. מקור: TCGplayer דרך <a href="https://tcgcsv.com">TCGCSV</a>. אתר אישי שאינו קשור ל‑Wizards of the Coast.</footer>
+<footer class="w">market הוא המחיר לפי מכירות שבוצעו, mid הוא אמצע המחירים שמוכרים מבקשים. מחירי ארה"ב בדולרים, לא כולל משלוח ומסים. מקור: TCGplayer דרך <a href="https://tcgcsv.com">TCGCSV</a>, והימים שלפני האיסוף דרך <a href="https://mtgjson.com">MTGJSON</a>. אתר אישי שאינו קשור ל‑Wizards of the Coast.</footer>
 <dialog id="dlg" aria-labelledby="dn"><div class="d" id="det"></div></dialog>
 <script>
 {
@@ -109,7 +109,7 @@ function draw(){
     for(const [id,f,o,a0,b0,c0,d0] of a.slice(0,shown)){
       if(o!==day){h+=`<h2>${fd(o)}</h2>`;day=o}
       const r=R.get(id+f),mp=pct(c0,d0),up=b0>a0,ok=mp!=null&&(up?mp>=10:mp<=-10);
-      h+=row(id,f,`<b>${L(usd(a0)+' → '+usd(b0))}</b>${chg(pct(a0,b0))}<span>היום ${usd(r?.[2])}</span>`,`<span class="sub">${ok?'גם mid זז: ':'mid כמעט לא זז: '}${mp==null?'אין נתון':L((mp>0?'+':'')+mp.toFixed(0)+'%')}</span>`);
+      h+=row(id,f,`<b>${L(usd(a0)+' → '+usd(b0))}</b>${chg(pct(a0,b0))}<span>היום ${usd(r?.[2])}</span>`,`<span class="sub">${mp==null?'אין נתון mid לתאריך הזה':(ok?'גם mid זז: ':'mid כמעט לא זז: ')+L((mp>0?'+':'')+mp.toFixed(0)+'%')}</span>`);
     }
     if(!n)h=`<p class="empty">${D.feed.length?'אין קפיצות שמתאימות לסינון.':'עוד אין קפיצות. צריך לפחות שבוע של נתונים, והם נאספים כל יום.'}</p>`;
   }else{
