@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מעקב Secret Lair</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101114);--ink:light-dark(#111318,#f1f2f4);--dim:light-dark(#5c616b,#a3a8b3);--line:light-dark(#e3e5ea,#2a2d34);--soft:light-dark(#f3f4f7,#1a1c21);--brand:#1f3bff;--link:light-dark(#1f3bff,#93a2ff);--up:light-dark(#00795a,#3ccf9f);--down:light-dark(#c92238,#ff7a88);--mid:light-dark(#c05a00,#ffab5c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.w{max-width:900px;margin:auto;padding-inline:16px}
+header{background:var(--brand);color:#fff;padding-top:22px}
+header :focus-visible{outline-color:#fff}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 6px}
+header p{margin:0;opacity:.9;font-size:15px}
+nav{display:flex;gap:4px;margin-top:18px}
+nav button{flex:1;max-width:160px;min-height:48px;border:0;background:none;color:#fff;font-weight:700;border-radius:10px 10px 0 0}
+nav [aria-selected=true]{background:var(--bg);color:var(--ink)}
+.bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-block:16px 8px}
+@media(min-width:640px){.bar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bar input{grid-column:1/-1}
+.bar input,.bar select{width:100%;min-height:46px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:0 12px}
+.note{color:var(--dim);font-size:14px;margin:8px 0}
+h2{font-size:15px;color:var(--dim);font-weight:500;margin:22px 0 2px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0}
+.row:hover{background:var(--soft)}
+.pic{width:52px;height:72px;border-radius:4px;background:var(--soft);overflow:hidden;display:block}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.name{font-weight:700;line-height:1.25;overflow-wrap:anywhere;display:block}
+.sub{color:var(--dim);font-size:14px;display:block}
+.fig{text-align:end;white-space:nowrap}
+.fig b{display:block;font-size:19px;line-height:1.2}
+.fig span{display:block;font-size:14px;color:var(--dim)}
+.up{color:var(--up)!important}.down{color:var(--down)!important}.chg{font-weight:700}
+.more{width:100%;min-height:48px;margin:16px 0;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-weight:700}
+.empty{padding:48px 0;text-align:center;color:var(--dim)}
+dialog{border:0;padding:0;width:min(720px,100%);max-width:100%;max-height:100dvh;height:auto;background:var(--bg);color:var(--ink);border-radius:16px}
+@media(max-width:600px){dialog{height:100dvh;border-radius:0;margin:0}}
+dialog::backdrop{background:#000a}
+.d{padding:16px}
+.dt{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hd{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center}
+.hd .pic{width:96px;height:134px}
+.hd h3{font-size:22px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 8px}
+.two b{display:block;font-size:30px;line-height:1.1;font-weight:800;text-align:start}
+.two span{font-size:14px;font-weight:700}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+#chart{width:100%;height:240px;display:block;touch-action:pan-y}
+#tip{min-height:24px;font-size:14px;color:var(--dim);margin:8px 0 0}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:start;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--dim);font-weight:500}
+footer{color:var(--dim);font-size:14px;padding-block:24px 40px}footer a{color:var(--link)}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>מעקב Secret Lair</h1><p id="st">טוען מחירים…</p>
+<nav role="tablist"><button role="tab" data-v="jumps" aria-selected="true">קפיצות</button><button role="tab" data-v="cards" aria-selected="false">כל המחירים</button><button role="tab" data-v="mine" aria-selected="false">במעקב</button></nav>
+</div></header>
+<main class="w">
+<div class="bar" id="bar">
+<input id="q" type="search" placeholder="חיפוש קלף או מוצר" aria-label="חיפוש קלף או מוצר">
+<select id="kind" aria-label="סוג"><option value="">קלפים ומוצרים</option><option value="0">רק קלפים</option><option value="1">רק מוצרים סגורים</option></select>
+<select id="fin" aria-label="גימור"><option value="">רגיל ו‑Foil</option><option value="N">רק רגיל</option><option value="F">רק Foil</option></select>
+<select id="min" aria-label="מחיר מינימום"><option value="0">כל מחיר</option><option value="5">מ‑$5</option><option value="20">מ‑$20</option><option value="50">מ‑$50</option><option value="100">מ‑$100</option></select>
+<select id="dir" aria-label="כיוון" data-for="jumps"><option value="">עליות וירידות</option><option value="1">רק עליות</option><option value="-1">רק ירידות</option></select>
+<select id="sort" aria-label="מיון" data-for="cards"><option value="up">עלו הכי הרבה</option><option value="down">ירדו הכי הרבה</option><option value="price">הכי יקרים</option><option value="gap">mid גבוה מ‑market</option><option value="name">לפי שם</option></select>
+<select id="win" aria-label="תקופה" data-for="cards"></select>
+<select id="by" aria-label="מחיר לחישוב" data-for="cards"><option value="2">שינוי לפי market</option><option value="3">שינוי לפי mid</option></select>
+</div>
+<p class="note" id="note"></p>
+<div id="list"></div>
+</main>
+<footer class="w">market הוא המחיר לפי מכירות שבוצעו, mid הוא אמצע המחירים שמוכרים מבקשים. מחירי ארה"ב בדולרים, לא כולל משלוח ומסים. מקור: TCGplayer דרך <a href="https://tcgcsv.com">TCGCSV</a>. אתר אישי שאינו קשור ל‑Wizards of the Coast.</footer>
+<dialog id="dlg" aria-labelledby="dn"><div class="d" id="det"></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WN={1:'יום',7:'שבוע',30:'חודש',90:'3 חודשים',365:'שנה'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let D,R=new Map(),view='jumps',shown=60,mine=new Set(store.get('sld-mine',[])),cache={};
+const L=s=>`<bdi dir="ltr">${s}</bdi>`;
+const usd=v=>v==null?'אין':L('$'+v.toLocaleString('en-US',{minimumFractionDigits:v<1000?2:0,maximumFractionDigits:v<1000?2:0}));
+const pct=(a,b)=>a>0&&b!=null?(b/a-1)*100:null;
+const chg=p=>p==null?'<span>אין השוואה</span>':`<span class="chg ${p>.05?'up':p<-.05?'down':''}">${L((p>0?'+':'')+p.toFixed(Math.abs(p)<10?1:0)+'%')}</span>`;
+const date=o=>{const [y,m,d]=D.first.split('-').map(Number);return new Date(y,m-1,d+o)};
+const fd=o=>date(o).toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+const pic=id=>`<span class="pic"><img loading="lazy" alt="" src="https://tcgplayer-cdn.tcgplayer.com/product/${+id}_200w.jpg"></span>`;
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+const sub=(id,f)=>{const c=D.cat[id];return [c[3]?'מוצר סגור':'',f==='F'?'Foil':c[3]?'':'רגיל',c[1]?'#'+c[1]:''].filter(Boolean).map(x=>`<bdi>${E(x)}</bdi>`).join(', ')};
+const row=(id,f,figs,extra='')=>`<button class="row" data-k="${+id}${f==='F'?'F':'N'}">${pic(id)}<span><bdi class="name">${E(D.cat[id][0])}</bdi><span class="sub">${sub(id,f)}</span>${extra}</span><span class="fig">${figs}</span></button>`;
+const pass=(id,f,p)=>{const c=D.cat[id],q=$('q').value.trim().toLowerCase();return c&&(!q||q.split(/\s+/).every(w=>(c[0]+' '+c[1]).toLowerCase().includes(w)))&&(!$('kind').value||c[3]==$('kind').value)&&(!$('fin').value||f===$('fin').value)&&(p??0)>=+$('min').value};
+
+function draw(){
+  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=e.dataset.for!==(view==='jumps'?'jumps':'cards'));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  let h='',n=0;
+  if(view==='jumps'){
+    const dir=$('dir').value,a=D.feed.filter(e=>pass(e[0],e[1],Math.max(e[3],e[4]))&&(!dir||(e[4]>e[3]?1:-1)==dir));n=a.length;let day;
+    $('note').textContent=`market שזז לפחות ${D.jump.pct}% ולפחות $${D.jump.usd} בתוך ${D.jump.days} ימים. כשגם mid זז באותו כיוון, הקפיצה אמינה יותר.`;
+    for(const [id,f,o,a0,b0,c0,d0] of a.slice(0,shown)){
+      if(o!==day){h+=`<h2>${fd(o)}</h2>`;day=o}
+      const r=R.get(id+f),mp=pct(c0,d0),up=b0>a0,ok=mp!=null&&(up?mp>=10:mp<=-10);
+      h+=row(id,f,`<b>${L(usd(a0)+' → '+usd(b0))}</b>${chg(pct(a0,b0))}<span>היום ${usd(r?.[2])}</span>`,`<span class="sub">${ok?'גם mid זז: ':'mid כמעט לא זז: '}${mp==null?'אין נתון':L((mp>0?'+':'')+mp.toFixed(0)+'%')}</span>`);
+    }
+    if(!n)h=`<p class="empty">${D.feed.length?'אין קפיצות שמתאימות לסינון.':'עוד אין קפיצות. צריך לפחות שבוע של היסטוריה, והיא נטענת ברקע.'}</p>`;
+  }else{
+    const w=D.windows.indexOf(+$('win').value),by=+$('by').value,s=$('sort').value,ch=r=>pct(r[by+3][w],r[by]),gap=r=>pct(r[2],r[3]);
+    let a=D.rows.filter(r=>pass(r[0],r[1],r[2]??r[3])&&(view!=='mine'||mine.has(r[0]+r[1])));
+    const key={up:ch,down:r=>{const c=ch(r);return c==null?null:-c},price:r=>r[2]??r[3],gap}[s];
+    a=key?a.map(r=>[key(r),r]).sort((x,y)=>(y[0]??-1e9)-(x[0]??-1e9)).map(x=>x[1]):a.sort((x,y)=>D.cat[x[0]][0].localeCompare(D.cat[y[0]][0]));
+    n=a.length;
+    $('note').textContent=`${n.toLocaleString()} תוצאות. השינוי הוא מול לפני ${WN[$('win').value]}.`;
+    for(const r of a.slice(0,shown))h+=row(r[0],r[1],`<b>${usd(r[2])}</b><span>${L('mid '+usd(r[3]))}</span>${s==='gap'?chg(gap(r)):chg(ch(r))}`);
+    if(!n)h=`<p class="empty">${view==='mine'&&!mine.size?'פתח קלף ולחץ "הוסף למעקב", והוא יופיע כאן.':'אין תוצאות לסינון הזה.'}</p>`;
+  }
+  if(n>shown)h+=`<button class="more" id="more">הצג עוד</button>`;
+  $('list').innerHTML=h;
+}
+
+async function open(k){
+  const id=+k.slice(0,-1),f=k.slice(-1),c=D.cat[id],r=R.get(k);if(!c)return;
+  const url=/^https:\/\/(www\.)?tcgplayer\.com\//.test(c[4])?c[4]:'https://www.tcgplayer.com/product/'+id;
+  $('det').innerHTML=`<div class="dt"><button class="btn" id="x">סגור</button><button class="btn" id="star" aria-pressed="${mine.has(k)}">${mine.has(k)?'במעקב':'הוסף למעקב'}</button></div>
+<div class="hd">${pic(id)}<div><h3 id="dn"><bdi>${E(c[0])}</bdi></h3><span class="sub">${sub(id,f)}${c[2]?', '+E(c[2]):''}</span></div></div>
+<div class="two"><div><span style="color:var(--link)">market</span><b>${usd(r?.[2])}</b></div><div><span style="color:var(--mid)">mid</span><b>${usd(r?.[3])}</b></div></div>
+<svg id="chart" role="img" aria-label="גרף מחירי market ו‑mid לאורך זמן"></svg>
+<p id="tip">טוען היסטוריה…</p>
+<div class="rng">${[[30,'חודש'],[90,'3 חודשים'],[365,'שנה'],[0,'הכול']].map(([n,t])=>`<button class="btn" data-r="${n}" aria-pressed="${n===90}">${t}</button>`).join('')}</div>
+${r?`<table><tr><th>מול לפני</th><th>market</th><th>mid</th></tr>${D.windows.map((w,i)=>`<tr><td>${WN[w]}</td><td>${chg(pct(r[5][i],r[2]))}</td><td>${chg(pct(r[6][i],r[3]))}</td></tr>`).join('')}</table><p class="note">שיא market ${usd(r[7])}, שפל ${usd(r[8])}, מאז ${fd(0)}. המודעה הזולה היום: ${usd(r[4])}.</p>`:''}
+<a class="btn" href="${E(url)}" target="_blank" rel="noopener">פתח ב‑TCGplayer</a>`;
+  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+  $('x').onclick=()=>$('dlg').close();
+  $('star').onclick=e=>{mine.has(k)?mine.delete(k):mine.add(k);store.set('sld-mine',[...mine]);e.target.setAttribute('aria-pressed',mine.has(k));e.target.textContent=mine.has(k)?'במעקב':'הוסף למעקב';if(view==='mine')draw()};
+  let range=90,pts;
+  try{const s=id%D.shards;cache[s]??=await fetch(`data/h/${s}.json?${D.day}`).then(x=>{if(!x.ok)throw 0;return x.json()});pts=cache[s][k]||[]}
+  catch{$('tip').textContent='ההיסטוריה לא נטענה. סגור ופתח שוב.';return}
+  if(!$('dlg').open||$('dn').textContent!==c[0])return;
+  const go=()=>chart(pts,range);go();
+  $('det').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;$('det').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));go()});
+}
+
+function chart(pts,range){
+  const svg=$('chart'),W=svg.clientWidth,H=240,end=Math.round((Date.UTC(...D.day.split('-').map((x,i)=>i===1?x-1:+x))-Date.UTC(...D.first.split('-').map((x,i)=>i===1?x-1:+x)))/864e5);
+  const at=o=>{let a=0,b=pts.length-1,z=null;while(a<=b){const m=a+b>>1;pts[m][0]<=o?(z=pts[m],a=m+1):b=m-1}return z};
+  const s0=pts.length?Math.max(pts[0][0],range?end-range:0):0,start=Math.min(s0,end-1),vis=pts.filter(p=>p[0]>start),f=at(start);if(f)vis.unshift([start,f[1],f[2]]);
+  if(!vis.length||end<1){svg.innerHTML='';$('tip').textContent='יש עדיין יום אחד של נתונים. הגרף יתחיל להתמלא מחר.';return}
+  const l=vis[vis.length-1];if(l[0]<end)vis.push([end,l[1],l[2]]);
+  const v=vis.flatMap(p=>[p[1],p[2]]).filter(x=>x!=null);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.1||hi*.1||1;lo=Math.max(0,lo-pad);hi+=pad;
+  const X=o=>50+(o-start)/(end-start)*(W-60),Y=p=>10+(hi-p)/(hi-lo)*(H-40);
+  const path=i=>{let d='',on=false,py;for(const p of vis){if(p[i]==null){if(on)d+=`H${X(p[0]).toFixed(1)}`;on=false;continue}d+=on?`H${X(p[0]).toFixed(1)}V${Y(p[i]).toFixed(1)}`:`M${X(p[0]).toFixed(1)} ${Y(p[i]).toFixed(1)}`;on=true}return d};
+  const g=[0,1,2,3].map(i=>lo+(hi-lo)*(i+.5)/4),dt=o=>date(o).toLocaleDateString('he-IL',range&&range<=90?{day:'numeric',month:'numeric'}:{month:'numeric',year:'2-digit'});
+  svg.innerHTML=`<g direction="ltr" font-size="13" fill="var(--dim)">${g.map(p=>`<path d="M50 ${Y(p)}H${W-10}" stroke="var(--line)"/><text x="44" y="${Y(p)+4}" text-anchor="end">$${hi-lo<4?p.toFixed(2):Math.round(p)}</text>`).join('')}<text x="50" y="${H-6}">${dt(start)}</text><text x="${W-10}" y="${H-6}" text-anchor="end">${dt(end)}</text></g><path d="${path(2)}" fill="none" stroke="var(--mid)" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="var(--link)" stroke-width="2.5"/><path id="cur" stroke="var(--dim)" stroke-dasharray="3 3"/>`;
+  const say=o=>{const p=at(o);$('tip').innerHTML=`${fd(o)}: ${L('market '+usd(p?.[1])+', mid '+usd(p?.[2]))}`};say(end);
+  svg.onpointermove=svg.onpointerdown=e=>{const x=e.clientX-svg.getBoundingClientRect().left,o=Math.max(start,Math.min(end,Math.round(start+(x-50)/(W-60)*(end-start))));svg.querySelector('#cur').setAttribute('d',`M${X(o)} 10V${H-30}`);say(o)};
+}
+
+$('list').addEventListener('click',e=>{if(e.target.id==='more'){shown+=60;draw();return}const b=e.target.closest('.row');if(b)open(b.dataset.k)});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;shown=60;draw()}});
+$('bar').addEventListener('input',()=>{if(!D)return;shown=60;draw();store.set('sld-f',Object.fromEntries(['kind','fin','min','dir','sort','win','by'].map(i=>[i,$(i).value])))});
+fetch('data/now.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  D=d;for(const r of D.rows)R.set(r[0]+r[1],r);
+  $('win').innerHTML=D.windows.map(w=>`<option value="${w}" ${w===7?'selected':''}>שינוי ב${w===1?'יום האחרון':w===7?'שבוע האחרון':w===30?'חודש האחרון':w===90?'‑3 חודשים':'שנה האחרונה'}</option>`).join('');
+  for(const [i,v] of Object.entries(store.get('sld-f',{})))if($(i)&&[...$(i).options].some(o=>o.value===v))$(i).value=v;
+  const late=(Date.now()-new Date(D.day+'T20:00:00Z'))/864e5>2.5;
+  $('st').textContent=`מחירים מ‑${new Date(D.day+'T12:00').toLocaleDateString('he-IL')}, ${D.days.toLocaleString()} ימי היסטוריה${late?'. שים לב: האיסוף היומי לא התעדכן':''}`;
+  draw();
+}).catch(()=>{$('st').textContent='המחירים לא נטענו. רענן את הדף.'});
+}
+</script>
+</body>
+</html>
