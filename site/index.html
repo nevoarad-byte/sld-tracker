@@ -111,7 +111,7 @@ function draw(){
       const r=R.get(id+f),mp=pct(c0,d0),up=b0>a0,ok=mp!=null&&(up?mp>=10:mp<=-10);
       h+=row(id,f,`<b>${L(usd(a0)+' → '+usd(b0))}</b>${chg(pct(a0,b0))}<span>היום ${usd(r?.[2])}</span>`,`<span class="sub">${ok?'גם mid זז: ':'mid כמעט לא זז: '}${mp==null?'אין נתון':L((mp>0?'+':'')+mp.toFixed(0)+'%')}</span>`);
     }
-    if(!n)h=`<p class="empty">${D.feed.length?'אין קפיצות שמתאימות לסינון.':'עוד אין קפיצות. צריך לפחות שבוע של היסטוריה, והיא נטענת ברקע.'}</p>`;
+    if(!n)h=`<p class="empty">${D.feed.length?'אין קפיצות שמתאימות לסינון.':'עוד אין קפיצות. צריך לפחות שבוע של נתונים, והם נאספים כל יום.'}</p>`;
   }else{
     const w=D.windows.indexOf(+$('win').value),by=+$('by').value,s=$('sort').value,ch=r=>pct(r[by+3][w],r[by]),gap=r=>pct(r[2],r[3]);
     let a=D.rows.filter(r=>pass(r[0],r[1],r[2]??r[3])&&(view!=='mine'||mine.has(r[0]+r[1])));
@@ -173,6 +173,7 @@ fetch('data/now.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.jso
   for(const [i,v] of Object.entries(store.get('sld-f',{})))if($(i)&&[...$(i).options].some(o=>o.value===v))$(i).value=v;
   const late=(Date.now()-new Date(D.day+'T20:00:00Z'))/864e5>2.5;
   $('st').textContent=`מחירים מ‑${new Date(D.day+'T12:00').toLocaleDateString('he-IL')}, ${D.days.toLocaleString()} ימי היסטוריה${late?'. שים לב: האיסוף היומי לא התעדכן':''}`;
+  if(D.days<8){view='cards';$('sort').value='price'}  // no jumps are possible yet
   draw();
 }).catch(()=>{$('st').textContent='המחירים לא נטענו. רענן את הדף.'});
 }
