@@ -15,12 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
-    strategy:
-      max-parallel: 1
-      matrix:
-        # "today" puts the site up within minutes, "history" then fills in the past.
-        stage: [today, history]
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -29,27 +24,15 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - name: Make sure 7-Zip is here
-        run: command -v 7z || (sudo apt-get update && sudo apt-get install -y p7zip-full)
       - name: Save today's prices
-        if: matrix.stage == 'today'
         run: python scripts/collect.py && bash scripts/save.sh
-      - name: Fill in missing days
-        if: matrix.stage == 'history'
-        id: history
+      - name: Import the first 90 days, once
+        if: hashFiles('data/mtgjson.txt') == ''
         continue-on-error: true
-        run: |
-          before=$(ls data/days | wc -l)
-          code=0; bash scripts/backfill_all.sh || code=$?
-          [ "$(ls data/days | wc -l)" -gt "$before" ] && echo "changed=1" >> "$GITHUB_OUTPUT"
-          exit $code
+        run: python scripts/import_mtgjson.py && bash scripts/save.sh
       - name: Build the site
-        if: matrix.stage == 'today' || steps.history.outputs.changed
         run: python scripts/build.py
       - uses: actions/upload-pages-artifact@v5
-        if: matrix.stage == 'today' || steps.history.outputs.changed
-        with: { path: _site, name: "site-${{ matrix.stage }}" }
+        with: { path: _site }
       - uses: actions/deploy-pages@v5
-        if: matrix.stage == 'today' || steps.history.outputs.changed
         id: deploy
-        with: { artifact_name: "site-${{ matrix.stage }}" }
